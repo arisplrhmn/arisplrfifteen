@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>arisplrfifteen — Workspace & Projects.json</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom purple gradient accents & subtle glass effects */
+    .purple-gradient-bg {
+      background: linear-gradient(135deg, #6d28d9 0%, #9333ea 45%, #c026d3 100%);
+    }
+    .purple-gradient-text {
+      background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .dark .purple-gradient-text {
+      background: linear-gradient(135deg, #c084fc 0%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    /* Custom scrollbar for code & lists */
+    ::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    html,
+    body,
+    textarea,
+    div {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0b0713] dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-purple-500/30 selection:text-purple-200">
+  <!-- Ambient Purple Glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[820px] h-[420px] rounded-full bg-purple-600/20 dark:bg-purple-600/25 blur-[130px]"></div>
+    <div class="absolute bottom-0 right-0 w-[520px] h-[360px] rounded-full bg-fuchsia-600/10 dark:bg-fuchsia-600/15 blur-[120px]"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="flex items-center gap-2.5 rounded-2xl border border-purple-400/30 bg-slate-900/95 dark:bg-slate-950/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-xl">
+      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Berhasil disalin</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-purple-500/15 bg-white/80 dark:bg-[#0b0713]/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl purple-gradient-bg text-white shadow-lg shadow-purple-600/30">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight">arisplrfifteen</h1>
+            <span class="rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-purple-600 dark:text-purple-300 border border-purple-500/25">STUDIO</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">FLP / FLM Deskripsi, Remix Queue & Competitor Tracker</p>
+        </div>
+      </div>
+
+      <!-- Right Actions: Mode Terang/Gelap + Projects.json -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Theme Toggle -->
+        <button
+          id="themeToggle"
+          type="button"
+          class="flex items-center gap-2 rounded-2xl border border-purple-500/25 bg-white dark:bg-white/5 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-purple-500/50 hover:bg-purple-500/10 transition-all"
+          aria-label="Ganti Mode Terang atau Gelap"
+        >
+          <span id="themeIcon" class="text-base">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">Mode Gelap</span>
+        </button>
+
+        <!-- Projects.json Button (Top Right) -->
+        <button
+          id="openProjectsJsonBtn"
+          type="button"
+          class="flex items-center gap-2 rounded-2xl purple-gradient-bg px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-purple-600/30 hover:brightness-110 active:scale-[0.98] transition-all"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span>Projects.json</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Section 1: Deskripsi Manager (FLMSALE, FLMFREE, Remix + Custom/Add/Select/Edit/Delete) -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-bold tracking-tight">Deskripsi & Link Remix</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Pilih kategori untuk mengedit, salin deskripsi, dan kelola link YouTube yang mau di-remix.</p>
+        </div>
+        <button
+          id="addCategoryBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-2xl border border-purple-500/35 bg-purple-500/10 px-4 py-2.5 text-sm font-semibold text-purple-700 dark:text-purple-200 hover:bg-purple-500/20 transition-all"
+        >
+          <span>+ Tambah Kategori</span>
+        </button>
+      </div>
+
+      <!-- Category Selector Pills (Pilih, Edit, Hapus) -->
+      <div id="categoryTabs" class="flex flex-wrap items-center gap-2.5"></div>
+
+      <!-- Active Category Card -->
+      <div id="activeCategoryPanel" class="rounded-3xl border border-purple-500/20 bg-white/90 dark:bg-white/[0.03] p-5 sm:p-7 shadow-xl shadow-purple-950/5 backdrop-blur-xl space-y-6">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Section 2: Kompetitor (Nama Kompetitor + Link YouTube Live Preview) -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-bold tracking-tight">Kompetitor</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Pantau nama kompetitor dan preview tampilan video YouTube mereka secara langsung.</p>
+        </div>
+        <button
+          id="openAddCompetitorBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-2xl purple-gradient-bg px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-purple-600/25 hover:brightness-110 transition-all"
+        >
+          <span>+ Tambah Kompetitor</span>
+        </button>
+      </div>
+
+      <!-- Quick Add Competitor Bar -->
+      <form id="competitorForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 rounded-3xl border border-purple-500/20 bg-white/80 dark:bg-white/[0.03] p-4 backdrop-blur-xl">
+        <input
+          id="compNameInput"
+          type="text"
+          required
+          placeholder="Nama Kompetitor (contoh: Produser X)"
+          class="md:col-span-4 rounded-2xl border border-purple-500/20 bg-slate-50 dark:bg-black/30 px-4 py-2.5 text-sm focus:border-purple-500 focus:outline-none"
+        />
+        <input
+          id="compUrlInput"
+          type="url"
+          required
+          placeholder="Link YouTube (https://youtu.be/... atau watch?v=...)"
+          class="md:col-span-6 rounded-2xl border border-purple-500/20 bg-slate-50 dark:bg-black/30 px-4 py-2.5 text-sm focus:border-purple-500 focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="md:col-span-2 rounded-2xl purple-gradient-bg px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 transition-all"
+        >
+          Simpan
+        </button>
+      </form>
+
+      <!-- Competitors Grid -->
+      <div id="competitorsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Projects.json Viewer & Editor -->
+  <div id="projectsJsonModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-white dark:bg-[#120b20] shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20 px-6 py-4">
+        <div class="flex items-center gap-2.5">
+          <span class="rounded-xl purple-gradient-bg p-2 text-white">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+          </span>
+          <div>
+            <h4 class="text-base font-bold">projects.json</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Edit langsung JSON, salin, download, atau terapkan ke workspace.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="copyJsonBtn" type="button" class="rounded-xl border border-purple-500/30 px-3 py-1.5 text-xs font-semibold hover:bg-purple-500/10 transition">Salin</button>
+          <button id="downloadJsonBtn" type="button" class="rounded-xl border border-purple-500/30 px-3 py-1.5 text-xs font-semibold hover:bg-purple-500/10 transition">Download</button>
+          <button id="applyJsonBtn" type="button" class="rounded-xl purple-gradient-bg px-3.5 py-1.5 text-xs font-semibold text-white hover:brightness-110 transition">Terapkan</button>
+          <button id="closeProjectsJsonBtn" type="button" class="rounded-xl px-2.5 py-1.5 text-sm font-bold text-slate-400 hover:text-white">✕</button>
+        </div>
+      </div>
+      <div class="relative flex-1 overflow-auto p-4 sm:p-6">
+        <textarea
+          id="projectsJsonTextarea"
+          spellcheck="false"
+          class="h-[55vh] w-full rounded-2xl border border-purple-500/20 bg-slate-950 p-4 font-mono text-xs sm:text-sm text-purple-200 focus:border-purple-500 focus:outline-none"
+        ></textarea>
+        <p id="jsonErrorMsg" class="mt-2 hidden text-xs font-medium text-rose-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Category -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-3xl border border-purple-500/30 bg-white dark:bg-[#120b20] p-6 shadow-2xl space-y-4">
+      <h4 id="categoryModalTitle" class="text-lg font-bold">Tambah Kategori Deskripsi</h4>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Judul / Label</label>
+          <input id="catTitleInput" type="text" placeholder="Contoh: arisplrfifteen @ VIP" class="w-full rounded-2xl border border-purple-500/25 bg-slate-50 dark:bg-black/30 px-4 py-2.5 text-sm focus:border-purple-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Isi Deskripsi</label>
+          <textarea id="catDescInput" rows="5" placeholder="Tulis deskripsi di sini..." class="w-full rounded-2xl border border-purple-500/25 bg-slate-50 dark:bg-black/30 px-4 py-2.5 text-sm focus:border-purple-500 focus:outline-none"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelCategoryModalBtn" type="button" class="rounded-2xl border border-purple-500/25 px-4 py-2 text-sm font-medium hover:bg-purple-500/10">Batal</button>
+        <button id="saveCategoryModalBtn" type="button" class="rounded-2xl purple-gradient-bg px-5 py-2 text-sm font-semibold text-white hover:brightness-110">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'arisplrfifteen_workspace_v1';
+
+    const DEFAULT_DATA = {
+      selectedCategoryId: 'flmsale',
+      categories: [
+        {
+          id: 'flmsale',
+          title: 'arisplrfifteen @ FLMSALE',
+          description: '🔥 FLMSALE Official Pack by arisplrfifteen\n✅ High quality FL Studio Mobile project (.flm)\n🎛️ Clean mixing & mastering\n📩 DM / Link di bio untuk pembelian.',
+          remixLinks: [
+            { id: 'r1', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', note: 'Referensi Drop & Vocal Chop' }
+          ]
+        },
+        {
+          id: 'flmfree',
+          title: 'arisplrfifteen @ FLMFREE',
+          description: '🎁 FREE FLM Project by arisplrfifteen\nGratis untuk belajar & eksperimen.\nJangan lupa subscribe & kredit @arisplrfifteen!',
+          remixLinks: [
+            { id: 'r2', url: 'https://youtu.be/jNQXAC9IVRw', note: 'Free Remix Idea' }
+          ]
+        },
+        {
+          id: 'remix',
+          title: 'arisplrfifteen @ Remix',
+          description: '🎧 Official Remix by arisplrfifteen\nRe-arranged beat, bassline baru, dan transisi smooth.\nRequest remix? Tulis di kolom komentar!',
+          remixLinks: []
+        }
+      ],
+      competitors: [
+        {
+          id: 'c1',
+          name: 'Kompetitor A — FLM Studio',
+          url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let editingCategoryId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+          return structuredClone(DEFAULT_DATA);
+        }
+        return {
+          selectedCategoryId: parsed.selectedCategoryId || parsed.categories[0].id,
+          categories: parsed.categories,
+          competitors: Array.isArray(parsed.competitors) ? parsed.competitors : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+      }
+    }
+
+    // Toast helper (no alert())
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    // Clipboard helper compatible with iframes
+    function copyText(text, label = 'Teks disalin!') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+      showToast(label);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    // Extract YouTube ID
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+        /[?&]v=([A-Za-z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = url.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function getThumbnailUrl(url) {
+      const id = extractYouTubeId(url);
+      return id
+        ? `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+        : 'https://placehold.co/640x360/2e1065/e9d5ff?text=Invalid+YouTube+URL';
+    }
+
+    function getEmbedUrl(url) {
+      const id = extractYouTubeId(url);
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Theme Management
+    function initTheme() {
+      const savedTheme = localStorage.getItem('arisplrfifteen_theme') || 'dark';
+      applyTheme(savedTheme);
+    }
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (theme === 'dark') {
+        root.classList.add('dark');
+        icon.textContent = '🌙';
+        label.textContent = 'Mode Gelap';
+      } else {
+        root.classList.remove('dark');
+        icon.textContent = '☀️';
+        label.textContent = 'Mode Terang';
+      }
+      localStorage.setItem('arisplrfifteen_theme', theme);
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    // Render Stats
+    function renderStats() {
+      const statPresets = document.getElementById('statPresets');
+      const statRemixLinks = document.getElementById('statRemixLinks');
+      const statCompetitors = document.getElementById('statCompetitors');
+      if (statPresets) statPresets.textContent = state.categories.length;
+      if (statRemixLinks) {
+        const totalRemix = state.categories.reduce((acc, c) => acc + (c.remixLinks?.length || 0), 0);
+        statRemixLinks.textContent = totalRemix;
+      }
+      if (statCompetitors) statCompetitors.textContent = state.competitors.length;
+    }
+
+    // Render Category Tabs & Active Panel
+    function renderCategories() {
+      const tabsEl = document.getElementById('categoryTabs');
+      const panelEl = document.getElementById('activeCategoryPanel');
+
+      if (!state.categories.some(c => c.id === state.selectedCategoryId)) {
+        state.selectedCategoryId = state.categories[0]?.id || null;
+      }
+
+      tabsEl.innerHTML = state.categories.map(cat => {
+        const active = cat.id === state.selectedCategoryId;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat.id}')"
+            class="rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all border ${
+              active
+                ? 'purple-gradient-bg text-white border-transparent shadow-lg shadow-purple-600/25'
+                : 'border-purple-500/20 bg-white/80 dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:border-purple-500/50'
+            }"
+          >
+            ${escapeHtml(cat.title)}
+          </button>
+        `;
+      }).join('');
+
+      const activeCat = state.categories.find(c => c.id === state.selectedCategoryId);
+      if (!activeCat) {
+        panelEl.innerHTML = '<p class="text-sm text-slate-500">Belum ada kategori. Klik "+ Tambah Kategori".</p>';
+        return;
+      }
+
+      const remixItemsHtml = (activeCat.remixLinks || []).length
+        ? activeCat.remixLinks.map(item => `
+            <div class="group flex flex-col sm:flex-row gap-4 rounded-2xl border border-purple-500/20 bg-slate-50/90 dark:bg-black/30 p-3.5 transition hover:border-purple-500/45">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="relative shrink-0 overflow-hidden rounded-xl w-full sm:w-44 aspect-video bg-slate-900">
+                <img
+                  src="${getThumbnailUrl(item.url)}"
+                  alt="Preview YouTube Remix"
+                  onerror="this.src='https://placehold.co/640x360/2e1065/e9d5ff?text=Preview+Error'"
+                  class="h-full w-full object-cover group-hover:scale-105 transition duration-300"
+                />
+              </a>
+              <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-purple-600 dark:text-purple-300">${escapeHtml(item.note || 'Link YouTube Remix')}</div>
+                  <div class="mt-0.5 truncate font-mono text-xs text-slate-600 dark:text-slate-300">${escapeHtml(item.url)}</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="copyText('${escapeHtml(item.url)}', 'Link YouTube disalin!')"
+                    class="rounded-xl border border-purple-500/30 bg-purple-500/10 px-3 py-1.5 text-xs font-semibold text-purple-700 dark:text-purple-200 hover:bg-purple-500/20 transition"
+                  >
+                    Salin Link
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteRemixLink('${activeCat.id}', '${item.id}')"
+                    class="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-500/20 transition"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="rounded-2xl border border-dashed border-purple-500/25 p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+             Belum ada link YouTube yang mau di-remix di kategori ini. Tambahkan di bawah.
+           </div>`;
+
+      panelEl.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-purple-500/15 pb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-500">Kategori Aktif</span>
+            <h4 class="text-xl font-bold">${escapeHtml(activeCat.title)}</h4>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="copyText(getActiveDescription(), 'Deskripsi disalin!')"
+              class="inline-flex items-center gap-1.5 rounded-xl purple-gradient-bg px-3.5 py-2 text-xs font-semibold text-white shadow hover:brightness-110 transition"
+            >
+              📋 Salin Deskripsi
+            </button>
+            <button
+              type="button"
+              onclick="openEditCategoryModal('${activeCat.id}')"
+              class="rounded-xl border border-purple-500/30 px-3.5 py-2 text-xs font-semibold hover:bg-purple-500/10 transition"
+            >
+              ✏️ Edit
+            </button>
+            ${state.categories.length > 1 ? `
+              <button
+                type="button"
+                onclick="deleteCategory('${activeCat.id}')"
+                class="rounded-xl border border-rose-500/30 px-3.5 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition"
+              >
+                🗑️ Hapus
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Inline Editable Description -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Isi Deskripsi (Langsung tersimpan saat diketik)</label>
+          <textarea
+            id="inlineDescriptionEditor"
+            rows="5"
+            oninput="updateActiveDescription(this.value)"
+            class="w-full rounded-2xl border border-purple-500/20 bg-slate-50 dark:bg-black/35 p-4 text-sm leading-relaxed focus:border-purple-500 focus:outline-none"
+          >${escapeHtml(activeCat.description)}</textarea>
+        </div>
+
+        <!-- Remix Links & Preview -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h5 class="text-sm font-bold">Link YouTube Yang Mau Diremix (Preview Gambar)</h5>
+            <span class="text-xs text-slate-500 dark:text-slate-400">${(activeCat.remixLinks || []).length} link</span>
+          </div>
+
+          <form onsubmit="addRemixLink(event, '${activeCat.id}')" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input
+              id="remixNoteInput"
+              type="text"
+              placeholder="Catatan (opsional, misal: Drop Bass)"
+              class="sm:col-span-4 rounded-2xl border border-purple-500/20 bg-slate-50 dark:bg-black/30 px-3.5 py-2.5 text-sm focus:border-purple-500 focus:outline-none"
+            />
+            <input
+              id="remixUrlInput"
+              type="url"
+              required
+              placeholder="Link YouTube (https://youtu.be/...)"
+              class="sm:col-span-6 rounded-2xl border border-purple-500/20 bg-slate-50 dark:bg-black/30 px-3.5 py-2.5 text-sm focus:border-purple-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="sm:col-span-2 rounded-2xl border border-purple-500/40 bg-purple-500/15 px-3 py-2.5 text-sm font-semibold text-purple-700 dark:text-purple-200 hover:bg-purple-500/25 transition"
+            >
+              + Tambah
+            </button>
+          </form>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            ${remixItemsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function getActiveDescription() {
+      const cat = state.categories.find(c => c.id === state.selectedCategoryId);
+      return cat ? cat.description : '';
+    }
+
+    function selectCategory(id) {
+      state.selectedCategoryId = id;
+      saveState();
+      renderCategories();
+    }
+
+    function updateActiveDescription(val) {
+      const cat = state.categories.find(c => c.id === state.selectedCategoryId);
+      if (!cat) return;
+      cat.description = val;
+      saveState();
+    }
+
+    function addRemixLink(e, catId) {
+      e.preventDefault();
+      const noteEl = document.getElementById('remixNoteInput');
+      const urlEl = document.getElementById('remixUrlInput');
+      const url = urlEl.value.trim();
+      const note = noteEl.value.trim();
+      if (!url) return;
+
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+      cat.remixLinks = cat.remixLinks || [];
+      cat.remixLinks.unshift({
+        id: 'r_' + Date.now(),
+        url,
+        note: note || 'Remix Target'
+      });
+      saveState();
+      renderCategories();
+      renderStats();
+      showToast('Link remix ditambahkan!');
+    }
+
+    function deleteRemixLink(catId, linkId) {
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+      cat.remixLinks = (cat.remixLinks || []).filter(r => r.id !== linkId);
+      saveState();
+      renderCategories();
+      renderStats();
+      showToast('Link remix dihapus');
+    }
+
+    function deleteCategory(catId) {
+      if (state.categories.length <= 1) return;
+      state.categories = state.categories.filter(c => c.id !== catId);
+      if (state.selectedCategoryId === catId) {
+        state.selectedCategoryId = state.categories[0].id;
+      }
+      saveState();
+      renderCategories();
+      renderStats();
+      showToast('Kategori dihapus');
+    }
+
+    // Category Modal (Add / Edit)
+    const catModal = document.getElementById('categoryModal');
+    document.getElementById('addCategoryBtn').addEventListener('click', () => {
+      editingCategoryId = null;
+      document.getElementById('categoryModalTitle').textContent = 'Tambah Kategori Deskripsi';
+      document.getElementById('catTitleInput').value = '';
+      document.getElementById('catDescInput').value = '';
+      catModal.classList.remove('hidden');
+      catModal.classList.add('flex');
+    });
+
+    function openEditCategoryModal(catId) {
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+      editingCategoryId = cat.id;
+      document.getElementById('categoryModalTitle').textContent = 'Edit Kategori Deskripsi';
+      document.getElementById('catTitleInput').value = cat.title;
+      document.getElementById('catDescInput').value = cat.description;
+      catModal.classList.remove('hidden');
+      catModal.classList.add('flex');
+    }
+
+    document.getElementById('cancelCategoryModalBtn').addEventListener('click', () => {
+      catModal.classList.add('hidden');
+      catModal.classList.remove('flex');
+    });
+
+    document.getElementById('saveCategoryModalBtn').addEventListener('click', () => {
+      const title = document.getElementById('catTitleInput').value.trim();
+      const description = document.getElementById('catDescInput').value;
+      if (!title) {
+        showToast('Judul kategori wajib diisi!');
+        return;
+      }
+      if (editingCategoryId) {
+        const cat = state.categories.find(c => c.id === editingCategoryId);
+        if (cat) {
+          cat.title = title;
+          cat.description = description;
+        }
+        showToast('Kategori diperbarui!');
+      } else {
+        const newId = 'cat_' + Date.now();
+        state.categories.push({
+          id: newId,
+          title,
+          description,
+          remixLinks: []
+        });
+        state.selectedCategoryId = newId;
+        showToast('Kategori baru ditambahkan!');
+      }
+      saveState();
+      renderCategories();
+      renderStats();
+      catModal.classList.add('hidden');
+      catModal.classList.remove('flex');
+    });
+
+    // Competitors Rendering & CRUD
+    function renderCompetitors() {
+      const grid = document.getElementById('competitorsGrid');
+      if (!state.competitors.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-3xl border border-dashed border-purple-500/25 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            Belum ada data kompetitor. Tambahkan nama dan link YouTube di atas.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.competitors.map(comp => {
+        const embedUrl = getEmbedUrl(comp.url);
+        const mediaHtml = embedUrl
+          ? `<iframe class="h-full w-full" src="${embedUrl}" title="${escapeHtml(comp.name)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+          : `<div class="flex h-full w-full items-center justify-center bg-slate-900 p-4 text-center text-xs text-purple-200">Link YouTube tidak valid untuk preview embed</div>`;
+
+        return `
+          <article class="overflow-hidden rounded-3xl border border-purple-500/20 bg-white/90 dark:bg-white/[0.03] shadow-lg shadow-purple-950/5 flex flex-col">
+            <div class="aspect-video w-full bg-black">
+              ${mediaHtml}
+            </div>
+            <div class="flex-1 flex flex-col justify-between gap-3 p-4">
+              <div>
+                <h4 class="font-bold text-base truncate">${escapeHtml(comp.name)}</h4>
+                <a href="${escapeHtml(comp.url)}" target="_blank" rel="noopener noreferrer" class="mt-0.5 block truncate font-mono text-xs text-purple-600 dark:text-purple-300 hover:underline">
+                  ${escapeHtml(comp.url)}
+                </a>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="copyText('${escapeHtml(comp.url)}', 'Link kompetitor disalin!')"
+                  class="rounded-xl border border-purple-500/30 px-3 py-1.5 text-xs font-semibold hover:bg-purple-500/10 transition"
+                >
+                  Salin Link
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteCompetitor('${comp.id}')"
+                  class="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-500/20 transition"
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('competitorForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const nameInput = document.getElementById('compNameInput');
+      const urlInput = document.getElementById('compUrlInput');
+      const name = nameInput.value.trim();
+      const url = urlInput.value.trim();
+      if (!name || !url) return;
+
+      state.competitors.unshift({
+        id: 'c_' + Date.now(),
+        name,
+        url
+      });
+      saveState();
+      renderCompetitors();
+      renderStats();
+      nameInput.value = '';
+      urlInput.value = '';
+      showToast('Kompetitor ditambahkan!');
+    });
+
+    document.getElementById('openAddCompetitorBtn').addEventListener('click', () => {
+      document.getElementById('compNameInput').focus();
+    });
+
+    function deleteCompetitor(id) {
+      state.competitors = state.competitors.filter(c => c.id !== id);
+      saveState();
+      renderCompetitors();
+      renderStats();
+      showToast('Kompetitor dihapus');
+    }
+
+    // Projects.json Modal Logic
+    const jsonModal = document.getElementById('projectsJsonModal');
+    const jsonTextarea = document.getElementById('projectsJsonTextarea');
+    const jsonErrorMsg = document.getElementById('jsonErrorMsg');
+
+    document.getElementById('openProjectsJsonBtn').addEventListener('click', () => {
+      jsonTextarea.value = JSON.stringify(state, null, 2);
+      jsonErrorMsg.classList.add('hidden');
+      jsonModal.classList.remove('hidden');
+      jsonModal.classList.add('flex');
+    });
+
+    document.getElementById('closeProjectsJsonBtn').addEventListener('click', () => {
+      jsonModal.classList.add('hidden');
+      jsonModal.classList.remove('flex');
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', () => {
+      copyText(jsonTextarea.value, 'projects.json disalin!');
+    });
+
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([jsonTextarea.value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'projects.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('projects.json diunduh!');
+    });
+
+    document.getElementById('applyJsonBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(jsonTextarea.value);
+        if (!Array.isArray(parsed.categories)) {
+          throw new Error('Struktur JSON harus memiliki array "categories".');
+        }
+        state = {
+          selectedCategoryId: parsed.selectedCategoryId || parsed.categories[0]?.id || null,
+          categories: parsed.categories,
+          competitors: Array.isArray(parsed.competitors) ? parsed.competitors : []
+        };
+        saveState();
+        renderCategories();
+        renderCompetitors();
+        renderStats();
+        jsonErrorMsg.classList.add('hidden');
+        jsonModal.classList.add('hidden');
+        jsonModal.classList.remove('flex');
+        showToast('projects.json diterapkan!');
+      } catch (err) {
+        jsonErrorMsg.textContent = 'JSON tidak valid: ' + err.message;
+        jsonErrorMsg.classList.remove('hidden');
+      }
+    });
+
+    // Expose helpers to inline handlers
+    window.selectCategory = selectCategory;
+    window.updateActiveDescription = updateActiveDescription;
+    window.getActiveDescription = getActiveDescription;
+    window.copyText = copyText;
+    window.addRemixLink = addRemixLink;
+    window.deleteRemixLink = deleteRemixLink;
+    window.deleteCategory = deleteCategory;
+    window.openEditCategoryModal = openEditCategoryModal;
+    window.deleteCompetitor = deleteCompetitor;
+
+    // Initial boot
+    initTheme();
+    renderCategories();
+    renderCompetitors();
+    renderStats();
+  </script>
+</body>
+</html>
